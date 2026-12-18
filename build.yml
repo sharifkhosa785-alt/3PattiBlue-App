@@ -9,8 +9,8 @@ env:
   APP_NAME: "3 Patti Blue"
   SITE_URL: "https://3paattiblue.site/index.html"
   SITE_HOST: "3paattiblue.site"
-  VERSION_CODE: "4"
-  VERSION_NAME: "1.3"
+  VERSION_CODE: "5"
+  VERSION_NAME: "1.4"
   # Game app ke andar rakhi jaati hai (website se build ke waqt uthayi jati hai)
   GAME_FILE_URL: "https://3paattiblue.site/game.html"
   # =========================================
@@ -138,6 +138,7 @@ jobs:
             @Override protected void onCreate(Bundle b) {
               super.onCreate(b);
               getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
+              if (android.os.Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.layoutInDisplayCutoutMode = 1; getWindow().setAttributes(lp); }
               w = new WebView(this);
               w.setBackgroundColor(Color.BLACK);
               WebSettings s = w.getSettings();
@@ -206,3 +207,4 @@ jobs:
         with:
           name: 3PattiBlue-APK
           path: 3PattiBlue.apk
+          
