@@ -9,8 +9,10 @@ env:
   APP_NAME: "3 Patti Blue"
   SITE_URL: "https://3paattiblue.site/index.html"
   SITE_HOST: "3paattiblue.site"
-  VERSION_CODE: "1"
-  VERSION_NAME: "1.0"
+  VERSION_CODE: "2"
+  VERSION_NAME: "1.1"
+  # Game app ke andar rakhi jaati hai (website se build ke waqt uthayi jati hai)
+  GAME_FILE_URL: "https://3paattiblue.site/game.html"
   # =========================================
 
 jobs:
@@ -33,7 +35,10 @@ jobs:
           set -e
           P=android
           J=$P/app/src/main/java/site/pattiblue/app
-          mkdir -p $J $P/app/src/main/res/drawable $P/app/src/main/res/values
+          mkdir -p $J $P/app/src/main/res/drawable $P/app/src/main/res/values $P/app/src/main/assets
+          curl -fL --retry 3 -A "Mozilla/5.0" -o $P/app/src/main/assets/index.html "$GAME_FILE_URL"
+          SZ=$(stat -c %s $P/app/src/main/assets/index.html); echo "Game file size: $SZ"
+          if [ "$SZ" -lt 1000000 ]; then echo "Game file website se nahi mili"; exit 1; fi
           cp icon.png $P/app/src/main/res/drawable/ic_launcher.png
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
 
@@ -116,6 +121,11 @@ jobs:
           import android.view.View;
           import android.view.WindowManager;
           import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import java.io.InputStream;
+          import java.util.HashMap;
+          import java.util.Map;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
@@ -146,6 +156,22 @@ jobs:
                   if (h != null && h.endsWith(HOST)) return false;
                   try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Exception e) {}
                   return true;
+                }
+                @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                  Uri x = r.getUrl();
+                  String h = x.getHost(), p = x.getPath();
+                  if (h != null && h.endsWith(HOST) && "GET".equals(r.getMethod())
+                      && (p == null || p.equals("") || p.equals("/") || p.equals("/index.html") || p.equals("/game.html"))) {
+                    try {
+                      InputStream in = getAssets().open("index.html");
+                      WebResourceResponse res = new WebResourceResponse("text/html", "utf-8", in);
+                      Map<String, String> hd = new HashMap<String, String>();
+                      hd.put("Cache-Control", "no-store");
+                      res.setResponseHeaders(hd);
+                      return res;
+                    } catch (Exception e) {}
+                  }
+                  return null;
                 }
               });
               setContentView(w);
