@@ -9,8 +9,8 @@ env:
   APP_NAME: "3 Patti Blue"
   SITE_URL: "https://3paattiblue.site/index.html"
   SITE_HOST: "3paattiblue.site"
-  VERSION_CODE: "2"
-  VERSION_NAME: "1.1"
+  VERSION_CODE: "3"
+  VERSION_NAME: "1.2"
   # Game app ke andar rakhi jaati hai (website se build ke waqt uthayi jati hai)
   GAME_FILE_URL: "https://3paattiblue.site/game.html"
   # =========================================
