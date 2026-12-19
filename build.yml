@@ -9,10 +9,10 @@ env:
   APP_NAME: "3 Patti Blue"
   SITE_URL: "https://3paattiblue.site/index.html"
   SITE_HOST: "3paattiblue.site"
-  VERSION_CODE: "5"
-  VERSION_NAME: "1.4"
+  VERSION_CODE: "6"
+  VERSION_NAME: "1.5"
   # Game app ke andar rakhi jaati hai (website se build ke waqt uthayi jati hai)
-  GAME_FILE_URL: "https://3paattiblue.site/game.html"
+  GAME_FILE_URL: "https://3paattiblue.site/index.html"
   # =========================================
 
 jobs:
@@ -207,4 +207,3 @@ jobs:
         with:
           name: 3PattiBlue-APK
           path: 3PattiBlue.apk
-          
