@@ -36,7 +36,12 @@ jobs:
           P=android
           J=$P/app/src/main/java/site/pattiblue/app
           mkdir -p $J $P/app/src/main/res/drawable $P/app/src/main/res/values $P/app/src/main/assets
-          curl -fL --retry 3 -A "Mozilla/5.0" -o $P/app/src/main/assets/index.html "$GAME_FILE_URL"
+          # Game file: GitHub mein index.html ho to wahi, warna website se
+          if [ -f index.html ]; then
+            echo "Game file GitHub se li"; cp index.html $P/app/src/main/assets/index.html
+          else
+            curl -fL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 -A "Mozilla/5.0" -o $P/app/src/main/assets/index.html "$GAME_FILE_URL"
+          fi
           SZ=$(stat -c %s $P/app/src/main/assets/index.html); echo "Game file size: $SZ"
           if [ "$SZ" -lt 1000000 ]; then echo "Game file website se nahi mili"; exit 1; fi
           cp icon.png $P/app/src/main/res/drawable/ic_launcher.png
