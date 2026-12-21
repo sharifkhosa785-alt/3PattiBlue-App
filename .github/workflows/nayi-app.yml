@@ -9,8 +9,8 @@ env:
   APP_NAME: "3 Patti Blue"
   SITE_URL: "https://3paattiblue.site/index.html"
   SITE_HOST: "3paattiblue.site"
-  VERSION_CODE: "8"
-  VERSION_NAME: "1.7"
+  VERSION_CODE: "9"
+  VERSION_NAME: "1.8"
   # Game ki file: app isi link se khud nayi file check kar ke le leti hai
   GAME_FILE_URL: "https://3paattiblue.site/index.html"
   # =========================================
@@ -127,6 +127,8 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.DialogInterface;
           import android.content.ContentValues;
           import android.content.Intent;
           import android.content.SharedPreferences;
@@ -176,6 +178,15 @@ jobs:
             @Override protected void onCreate(Bundle b) {
               super.onCreate(b);
               started = System.currentTimeMillis();
+              // Naya APK: purani download ki hui game hata do, APK ke andar wali nayi game chale
+              try {
+                int vc = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                SharedPreferences pr = sp();
+                if (pr.getInt("vc", -1) != vc) {
+                  gameFile().delete();
+                  pr.edit().putInt("vc", vc).putString("md5", "").apply();
+                }
+              } catch (Exception e) {}
               getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
               if (Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.layoutInDisplayCutoutMode = 1; getWindow().setAttributes(lp); }
               w = new WebView(this);
@@ -284,8 +295,15 @@ jobs:
                 if (changed) runOnUiThread(new Runnable() { @Override public void run() {
                   String cur = w.getUrl();
                   boolean onGame = cur == null || !cur.contains(".html") || cur.contains("index.html");
-                  if (onGame && System.currentTimeMillis() - started < 25000) w.reload();
-                  else Toast.makeText(MainActivity.this, "Naya update aa gaya. App band kar ke dobara kholein", Toast.LENGTH_LONG).show();
+                  if (onGame && System.currentTimeMillis() - started < 25000) { w.loadUrl(URL_START); return; }
+                  try {
+                    new AlertDialog.Builder(MainActivity.this)
+                      .setTitle("Naya update")
+                      .setMessage("Game ka naya update aa gaya hai. Abhi lagayein?")
+                      .setPositiveButton("Abhi", new DialogInterface.OnClickListener() { @Override public void onClick(DialogInterface d, int i) { w.clearCache(false); w.loadUrl(URL_START); } })
+                      .setNegativeButton("Baad mein", null)
+                      .show();
+                  } catch (Exception e) {}
                 }});
               }}).start();
             }
