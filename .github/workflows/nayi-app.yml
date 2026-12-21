@@ -9,8 +9,8 @@ env:
   APP_NAME: "3 Patti Blue"
   SITE_URL: "https://3paattiblue.site/index.html"
   SITE_HOST: "3paattiblue.site"
-  VERSION_CODE: "7"
-  VERSION_NAME: "1.6"
+  VERSION_CODE: "8"
+  VERSION_NAME: "1.7"
   # Game ki file: app isi link se khud nayi file check kar ke le leti hai
   GAME_FILE_URL: "https://3paattiblue.site/index.html"
   # =========================================
@@ -93,6 +93,7 @@ jobs:
             <queries>
               <package android:name="com.techlogix.mobilinkcustomer" />
               <package android:name="pk.com.telenor.phoenix" />
+              <package android:name="com.android.chrome" />
             </queries>
             <application
               android:label="@string/app_name"
@@ -109,6 +110,12 @@ jobs:
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
                   <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+                <intent-filter>
+                  <action android:name="android.intent.action.VIEW" />
+                  <category android:name="android.intent.category.DEFAULT" />
+                  <category android:name="android.intent.category.BROWSABLE" />
+                  <data android:scheme="pattiblue" />
                 </intent-filter>
               </activity>
             </application>
@@ -204,6 +211,8 @@ jobs:
                   Uri x = Uri.parse(u);
                   String h = x.getHost();
                   String pp = x.getPath();
+                  // Payment page (p.html) Chrome mein khule
+                  if (h != null && h.endsWith(HOST) && pp != null && pp.endsWith("/p.html")) { openChrome(x); return true; }
                   if (h != null && h.endsWith(HOST) && (pp == null || !pp.contains("support"))) return false;
                   try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Exception e) {}
                   return true;
@@ -324,6 +333,17 @@ jobs:
                   toast("QR save nahi hua");
                   return false;
                 }
+              }
+            }
+
+            void openChrome(Uri x) {
+              try {
+                Intent i = new Intent(Intent.ACTION_VIEW, x);
+                i.setPackage("com.android.chrome");
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+              } catch (Exception e) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, x)); } catch (Exception e2) {}
               }
             }
 
